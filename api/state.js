@@ -1,7 +1,6 @@
-import { put, list, del } from '@vercel/blob';
+import { put, list } from '@vercel/blob';
 
 export default async function handler(req, res) {
-  // CORS
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -14,11 +13,8 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      // List blobs matching the path
       const { blobs } = await list({ prefix: blobPath });
       if (!blobs.length) return res.status(200).json({ checks: {}, kpis: {}, ts: 0 });
-
-      // Fetch the latest blob content
       const response = await fetch(blobs[0].url);
       const data = await response.json();
       return res.status(200).json(data);
@@ -32,17 +28,14 @@ export default async function handler(req, res) {
         week: body.week || ''
       };
 
-      // Delete old blob if exists
-      const { blobs } = await list({ prefix: blobPath });
-      for (const b of blobs) {
-        try { await del(b.url); } catch (e) {}
-      }
-
-      // Write new blob
-      await put(blobPath, JSON.stringify(state), { access: 'public', addRandomSuffix: false });
+      // Single atomic write — no delete needed
+      await put(blobPath, JSON.stringify(state), {
+        access: 'public',
+        addRandomSuffix: false,
+        allowOverwrite: true
+      });
 
       return res.status(200).json({ ok: true, ts: state.ts });
-
     } else {
       return res.status(405).json({ error: 'method not allowed' });
     }
