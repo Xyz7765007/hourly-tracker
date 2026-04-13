@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Voxelised War Room</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#09090B;color:#E4E4E7;min-height:100vh;max-width:520px;margin:0 auto;padding:16px 12px;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+.setup{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;text-align:center;gap:16px}
+.setup h1{font-size:24px;font-weight:700;color:#FAFAFA}
+.setup .sub{font-size:13px;color:#71717A;max-width:320px;line-height:1.5}
+.setup input{width:240px;padding:12px 16px;border-radius:8px;border:1px solid #27272A;background:#18181B;color:#FAFAFA;font-size:16px;text-align:center;letter-spacing:2px;font-weight:600}
+.setup input:focus{outline:none;border-color:#3B82F6}
+.setup .go{padding:12px 32px;border-radius:8px;border:none;background:#3B82F6;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.hdr{text-align:center;padding:8px 0 10px}
+.hdr .brand{font-size:10px;letter-spacing:3px;color:#52525B;text-transform:uppercase}
+.hdr h1{font-size:18px;font-weight:700;color:#FAFAFA;margin:2px 0}
+.hdr .meta{font-size:11px;color:#52525B}
+.sync-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle;background:#22C55E;box-shadow:0 0 4px #22C55E}
+.ro-badge{display:inline-block;background:#7F1D1D;color:#FCA5A5;font-size:10px;font-weight:600;padding:2px 10px;border-radius:12px;margin:4px 0}
+.pbar{background:#18181B;border-radius:6px;height:6px;margin-bottom:12px;overflow:hidden}
+.pbar .fill{height:100%;border-radius:6px;transition:width 0.3s;background:linear-gradient(90deg,#22C55E,#16A34A)}
+.tabs{display:flex;gap:3px;margin-bottom:10px;background:#18181B;border-radius:8px;padding:3px}
+.tabs button{flex:1;padding:7px;border-radius:6px;border:none;background:transparent;color:#71717A;font-size:11px;font-weight:600;cursor:pointer}
+.tabs button.on{background:#27272A;color:#FAFAFA}
+.days{display:flex;gap:3px;margin-bottom:10px}
+.days button{flex:1;padding:5px 2px;border-radius:7px;border:1px solid #27272A;background:#18181B;color:#52525B;font-size:9px;font-weight:600;cursor:pointer;text-align:center}
+.days button.on{border-width:2px}
+.days button.allDone{background:#052E16;color:#22C55E;border-color:#16A34A}
+.dhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dhdr .left{display:flex;align-items:center;gap:8px}
+.dhdr .bar{width:3px;height:22px;border-radius:2px}
+.dhdr .name{font-size:14px;font-weight:700;color:#FAFAFA}
+.dhdr .type{font-size:10px;font-weight:600;margin-left:6px}
+.dpbar{background:#18181B;border-radius:3px;height:3px;margin-bottom:10px;overflow:hidden}
+.dpbar .fill{height:100%;border-radius:3px;transition:width 0.3s}
+.task{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;background:#18181B;border:1px solid #27272A;border-radius:8px;cursor:pointer;width:100%;text-align:left;margin-bottom:3px;transition:all 0.15s;-webkit-user-select:none;user-select:none}
+.task.chk{background:#052E16;border-color:rgba(22,163,74,0.13)}
+.task .box{width:18px;height:18px;border-radius:3px;flex-shrink:0;margin-top:1px;border:2px solid #3F3F46;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.task.chk .box{border-color:#22C55E;background:#22C55E}
+.task .body{flex:1;min-width:0}
+.task .title{font-size:12px;font-weight:600;color:#D4D4D8;line-height:1.3}
+.task.chk .title{color:#86EFAC;text-decoration:line-through}
+.task .desc{font-size:10px;color:#71717A;line-height:1.4;margin-top:2px}
+.task.chk .desc{color:#4ADE80;opacity:0.5}
+.task .tm{font-size:9px;color:#52525B;font-family:monospace;white-space:nowrap;margin-top:1px}
+.kpi{display:flex;align-items:center;gap:8px;padding:9px 10px;background:#18181B;border:1px solid #27272A;border-radius:8px;cursor:pointer;width:100%;text-align:left;margin-bottom:4px}
+.kpi.chk{background:#052E16;border-color:rgba(22,163,74,0.13)}
+.kpi .box{width:18px;height:18px;border-radius:3px;flex-shrink:0;border:2px solid #3F3F46;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.kpi.chk .box{border-color:#22C55E;background:#22C55E}
+.kpi .lbl{flex:1;font-size:12px;color:#D4D4D8}
+.kpi.chk .lbl{color:#86EFAC;text-decoration:line-through}
+.kpi .tgt{font-size:11px;font-family:monospace;color:#71717A}
+.kpi.chk .tgt{color:#22C55E}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.num-card{background:#18181B;border:1px solid #27272A;border-radius:8px;padding:10px;text-align:center}
+.num-card .val{font-size:20px;font-weight:700;color:#FAFAFA;font-family:monospace}
+.num-card .lbl{font-size:9px;color:#71717A;margin-top:2px;text-transform:uppercase;letter-spacing:0.5px}
+.actions{display:flex;gap:6px;margin-top:14px;padding-top:10px;border-top:1px solid #27272A}
+.actions button{flex:1;padding:9px;border-radius:6px;border:none;font-size:11px;font-weight:600;cursor:pointer}
+.btn-primary{background:#3B82F6;color:#fff}
+.btn-danger{background:transparent;border:1px solid #7F1D1D;color:#EF4444}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#052E16;color:#22C55E;padding:8px 20px;border-radius:20px;font-size:12px;font-weight:600;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;border:1px solid #16A34A}
+.toast.show{opacity:1}
+.ft{text-align:center;font-size:8px;color:#27272A;margin-top:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+const DAYS=[{k:"mon",l:"Monday",s:"Mon",t:"HEAVY",c:"#EF4444"},{k:"tue",l:"Tuesday",s:"Tue",t:"NORMAL",c:"#3B82F6"},{k:"wed",l:"Wednesday",s:"Wed",t:"HEAVY",c:"#EF4444"},{k:"thu",l:"Thursday",s:"Thu",t:"NORMAL",c:"#3B82F6"},{k:"fri",l:"Friday",s:"Fri",t:"FLEX",c:"#F59E0B"},{k:"sat",l:"Saturday",s:"Sat",t:"LIGHT",c:"#6B7280"},{k:"sun",l:"Sunday",s:"Sun",t:"OFF",c:"#22C55E"}];
+const T={mon:[{id:"m1",t:"6:30",n:"\u{1F415} Morning Ritual",d:"No phone 30 min. Walk dogs. Coffee. Review today's checklist."},{id:"m2",t:"7:30",n:"\u{1F916} Prometheus Log Check",d:"Get-Content logs\\prometheus_errors.log -Tail 20. Check charmap encoding, DNS failures, budget cap. Fix ONLY if broken."},{id:"m3",t:"7:45",n:"\u{1F4DD} LinkedIn: 8 ICP Comments",d:"Find posts from SaaS founders, VPs Growth, RevOps leads. Substantive comments only. Primes algorithm before post goes live."},{id:"m4",t:"8:00",n:"\u{1F426} X: 5 Researcher Engagements",d:"Like/reply to pharma AI researchers. Reply to comments on Prometheus X posts. Follow 2-3 new accounts."},{id:"m5",t:"8:15",n:"\u{1F525} LinkedIn Post \u2192 Engage 30 Min",d:"Post goes live. Reply to EVERY comment within 30 min. This determines 100 vs 1,700 impressions."},{id:"m6",t:"8:45",n:"\u{1F527} Voxelised Deep Work",d:"Priority: (1) Free pilot delivery. (2) Playbooks. (3) Proposals/SOWs. (4) Demo page. (5) Case studies."},{id:"m7",t:"10:00",n:"\u{1F4BC} Side Kick (5 hrs)",d:"Full commitment. Document EVERY system as anonymized Voxelised case study."},{id:"m8",t:"3:00",n:"\u{1F37D}\uFE0F Break \u2014 Airplane Mode",d:"Lunch. Walk dogs. NO email/Slack/LinkedIn. Brain reset."},{id:"m9",t:"4:00",n:"\u{1F4E7} SmartLead Dashboard",d:"Respond to ALL replies. Mark in ClickUp. Pause LinkedIn for email repliers."},{id:"m10",t:"4:10",n:"\u{1F4AC} LinkedIn DMs (5-10)",d:"Value-first opening DMs with demo link. Follow-up DMs 5-7 days post-opening. Reply to all responses."},{id:"m11",t:"4:25",n:"\u{1F517} LinkedIn Connections (20-25)",d:"Single ICP note. Top 5 personalized. Log all in ClickUp."},{id:"m12",t:"4:50",n:"\u{1F4E8} Email Campaigns",d:"Open rates 40%+? Bounce <3%? Add leads. Personalize merge fields."},{id:"m13",t:"5:15",n:"\u{1F4CA} Pipeline + KPIs",d:"ClickUp: emails, connections, replies, calls, proposals, demo visits."},{id:"m14",t:"5:30",n:"\u270D\uFE0F Tomorrow's Post + Proposals",d:"Write post. Send ALL pending proposals TODAY. Schedule via native scheduler."},{id:"m15",t:"8:00",n:"\u{1F4AA} HARD STOP \u2014 Gym",d:"No work. Gym (Mon). Sleep by 11 PM."}],tue:[{id:"t1",t:"6:30",n:"\u{1F415} Morning Ritual",d:"Walk dogs. Coffee. No phone 30 min."},{id:"t2",t:"7:30",n:"\u{1F916} Prometheus 5-Min Check",d:"Quick error log scan."},{id:"t3",t:"7:45",n:"\u{1F4DD} LinkedIn 8 + X 5",d:"ICP comments + researcher engagement."},{id:"t4",t:"8:15",n:"\u{1F525} LinkedIn Post \u2192 Engage",d:"Post live. Engage all comments 30 min."},{id:"t5",t:"8:45",n:"\u{1F527} Voxelised Deep Work",d:"Pilots > playbooks > proposals > demos."},{id:"t6",t:"9:30",n:"\u{1F91D} Warm Outreach",d:"Referrals, intros, warm DMs. Higher ROI than cold."},{id:"t7",t:"10:00",n:"\u{1F4BC} Side Kick (5 hrs)",d:"Full commitment. Document as case studies."},{id:"t8",t:"3:00",n:"\u{1F37D}\uFE0F Break",d:"Lunch + walk. Airplane mode."},{id:"t9",t:"4:00",n:"\u{1F4E7} SmartLead Replies",d:"Respond to all."},{id:"t10",t:"4:10",n:"\u{1F4AC} LinkedIn DMs (3-5)",d:"Opening DMs to new accepts."},{id:"t11",t:"4:20",n:"\u{1F517} Connections (10-15)",d:"Normal volume."},{id:"t12",t:"4:40",n:"\u{1F4E8} Email Housekeeping",d:"Bounce/open rates. Add leads."},{id:"t13",t:"4:55",n:"\u{1F4CA} ClickUp + KPIs",d:"Pipeline + numbers."},{id:"t14",t:"5:00",n:"\u{1F4AA} EARLY FINISH",d:"Recovery. No guilt. Sleep 10:30."}],wed:[{id:"w1",t:"6:30",n:"\u{1F415} Morning Ritual",d:"Walk dogs. Coffee."},{id:"w2",t:"7:30",n:"\u{1F916} Prometheus Log Check",d:"Error scan."},{id:"w3",t:"7:45",n:"\u{1F4DD} LinkedIn 8 + X 5",d:"ICP + researcher engagement."},{id:"w4",t:"8:15",n:"\u{1F525} LinkedIn Post \u2192 Engage",d:"Engage all comments."},{id:"w5",t:"8:45",n:"\u{1F4DE} Discovery / Audit Calls",d:"Use demo page LIVE. 15-min: listen \u2192 demo \u2192 propose free build \u2192 get tool access."},{id:"w6",t:"10:00",n:"\u{1F4BC} Side Kick (5 hrs)",d:"Full commitment."},{id:"w7",t:"3:00",n:"\u{1F37D}\uFE0F Break",d:"Lunch + walk."},{id:"w8",t:"4:00",n:"\u{1F4E7} SmartLead Dashboard",d:"Respond to ALL."},{id:"w9",t:"4:10",n:"\u{1F4AC} LinkedIn DMs (5-10)",d:"Opening + follow-up DMs."},{id:"w10",t:"4:25",n:"\u{1F517} Connections (20-25)",d:"HEAVY volume."},{id:"w11",t:"4:50",n:"\u{1F4E8} Email Campaigns",d:"Rates, leads, personalize."},{id:"w12",t:"5:15",n:"\u{1F4CA} Pipeline + KPIs",d:"ClickUp update."},{id:"w13",t:"5:30",n:"\u270D\uFE0F Post + ALL Proposals TODAY",d:"Send every pending proposal same day."},{id:"w14",t:"8:00",n:"\u{1F4AA} HARD STOP \u2014 Gym",d:"Gym (Wed). Sleep 11 PM."}],thu:[{id:"h1",t:"6:30",n:"\u{1F415} Morning Ritual",d:"Walk dogs. Coffee."},{id:"h2",t:"7:30",n:"\u{1F916} Prometheus 5-Min Check",d:"Quick error scan."},{id:"h3",t:"7:45",n:"\u{1F4DD} LinkedIn 8 + X 5",d:"ICP + researcher engagement."},{id:"h4",t:"8:15",n:"\u{1F525} LinkedIn Post \u2192 Engage",d:"Engage comments."},{id:"h5",t:"8:45",n:"\u26A1 Client Delivery / Deep Work",d:"Active pilot = #1 PRIORITY. No pilot = infrastructure."},{id:"h6",t:"9:30",n:"\u{1F91D} Warm Outreach",d:"Referrals, DMs, intros."},{id:"h7",t:"10:00",n:"\u{1F4BC} Side Kick (5 hrs)",d:"Full commitment."},{id:"h8",t:"3:00",n:"\u{1F37D}\uFE0F Break",d:"Lunch + walk."},{id:"h9",t:"4:00",n:"\u{1F4E7} SmartLead Replies",d:"Respond to all."},{id:"h10",t:"4:10",n:"\u{1F4AC} LinkedIn DMs (3-5)",d:"DMs to accepts."},{id:"h11",t:"4:20",n:"\u{1F517} Connections (10-15)",d:"Normal volume."},{id:"h12",t:"4:40",n:"\u{1F4E8} Email Housekeeping",d:"Rates check."},{id:"h13",t:"4:55",n:"\u{1F4CA} ClickUp + KPIs",d:"Pipeline + numbers."},{id:"h14",t:"5:00",n:"\u{1F4AA} EARLY FINISH",d:"Recovery. Sleep 10:30."}],fri:[{id:"f1",t:"6:30",n:"\u{1F415} Morning Ritual",d:"Walk dogs. Coffee."},{id:"f2",t:"7:30",n:"\u{1F916} Weekly Prometheus Deep Review",d:"30 min: errors (-Tail 50), costs, cycle count, arXiv readiness."},{id:"f3",t:"8:00",n:"\u{1F4DD} LinkedIn 8 + X 7 (Heavy)",d:"Heavier X on Fridays (fresh Prometheus data)."},{id:"f4",t:"8:15",n:"\u{1F525} LinkedIn Post \u2192 Engage",d:"Last post of week."},{id:"f5",t:"8:45",n:"\u{1F4B0} Sales: Calls + Proposals + Invoices",d:"ALL calls. ALL proposals TODAY. Invoice closed deals 50% upfront."},{id:"f6",t:"10:00",n:"\u{1F4BC} Side Kick \u2014 Wrap Up",d:"Close out week."},{id:"f7",t:"3:00",n:"\u{1F37D}\uFE0F Quick Break",d:"Lunch."},{id:"f8",t:"3:30",n:"\u{1F4CA} WEEKLY KPI REVIEW",d:"Most important hour. Every metric vs floor. If below: identify WHY, adjust."},{id:"f9",t:"4:30",n:"\u{1F4E7} Light Outreach",d:"20 emails + 10 connections."},{id:"f10",t:"5:00",n:"\u{1F4CB} Plan Next Week",d:"Top 3/day. Apollo pulls. Personalization targets."},{id:"f11",t:"5:30",n:"\u{1F4AA} DONE \u2014 Gym",d:"Gym (Fri). Weekend starts."}],sat:[{id:"s1",t:"9:00",n:"\u270D\uFE0F Content Batch (8 posts)",d:"5 LinkedIn + 3 X Prometheus. Schedule Tue+Wed LI + all X."},{id:"s2",t:"11:00",n:"\u{1F916} Prometheus Deep Review",d:"--review, read survivors, costs, fix bugs. 100+ cycles \u2192 arXiv outline."},{id:"s3",t:"11:30",n:"\u{1F50D} Lead Research",d:"Apollo 200/batch. Clean: verified, 50+ emp, B2B SaaS. Upload SmartLead."},{id:"s4",t:"12:00",n:"\u{1F3D6}\uFE0F DONE",d:"Rest of day off. Full day off if brutal week."}],sun:[{id:"u1",t:"ALL",n:"\u{1F6D1} SACRED REST",d:"NO WORK. No checks. No emails. Dogs. Gym. Cook. Read. Sleep 8+ hrs."}]};
+const KPI=[{id:"k1",l:"Cold emails sent",g:"150+"},{id:"k2",l:"LinkedIn connections",g:"75+"},{id:"k3",l:"LinkedIn DMs",g:"15+"},{id:"k4",l:"Total replies",g:"8+"},{id:"k5",l:"Calls booked",g:"2+"},{id:"k6",l:"Proposals sent",g:"1+"},{id:"k7",l:"Demo visits (voxelised.com)",g:"20+"},{id:"k8",l:"Pilots running",g:"1+"},{id:"k9",l:"Open rate",g:"40%+"},{id:"k10",l:"Bounce rate",g:"<3%"}];
+let room='',checks={},kpis={},curDay='',curView='tasks',isMonitor=false;
+
+function wk(){const n=new Date(),s=new Date(n.getFullYear(),0,1),w=Math.ceil(((n-s)/864e5+s.getDay()+1)/7);return n.getFullYear()+'w'+w}
+function today(){return["sun","mon","tue","wed","thu","fri","sat"][new Date().getDay()]}
+
+async function load(){try{const r=await fetch('/api/state?room='+room);if(r.ok){const d=await r.json();checks=d.checks||{};kpis=d.kpis||{}}}catch(e){checks={};kpis={}}}
+async function save(){await push()}
+async function push(){if(isMonitor)return;try{await fetch('/api/state?room='+room,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({checks:checks,kpis:kpis,week:wk()})})}catch(e){console.error(e)}}
+function sub(){if(!isMonitor)return;async function poll(){try{const r=await fetch('/api/state?room='+room);if(r.ok){const d=await r.json();checks=d.checks||{};kpis=d.kpis||{};render()}}catch(e){}}poll();setInterval(poll,10000)}
+async function toggle(id){if(isMonitor)return;checks[id]=!checks[id];if(!checks[id])delete checks[id];render();await save()}
+async function toggleK(id){if(isMonitor)return;kpis[id]=!kpis[id];if(!kpis[id])delete kpis[id];render();await save()}
+function setView(v){curView=v;render()}
+function setDay(d){curDay=d;render()}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1500)}
+function copyLink(){const u=location.origin+location.pathname+'?room='+room+'&mode=monitor';navigator.clipboard.writeText(u).then(()=>toast('Monitor link copied!')).catch(()=>prompt('Copy:',u))}
+async function resetW(){if(!confirm('Reset ALL checkboxes?'))return;checks={};kpis={};render();await save()}
+function allT(){return Object.values(T).flat()}
+function ws(){const a=allT(),d=a.filter(t=>checks[t.id]).length;return{d,t:a.length,p:a.length?Math.round(d/a.length*100):0}}
+function ds(dk){const ts=T[dk]||[],d=ts.filter(t=>checks[t.id]).length;return{d,t:ts.length,p:ts.length?Math.round(d/ts.length*100):0}}
+function render(){const w=ws(),kd=KPI.filter(k=>kpis[k.id]).length;let h='';
+h+='<div class="hdr"><div class="brand">Voxelised</div><h1>Weekly War Room</h1>';
+h+='<div class="meta"><span class="sync-dot"></span>'+(isMonitor?'Live Monitor':'Active')+' \u00B7 '+wk()+' \u00B7 '+w.d+'/'+w.t+' ('+w.p+'%)</div>';
+if(isMonitor)h+='<div class="ro-badge">\u{1F441} MONITOR VIEW</div>';
+h+='</div>';
+h+='<div class="pbar"><div class="fill" style="width:'+w.p+'%"></div></div>';
+h+='<div class="nums"><div class="num-card"><div class="val" style="color:'+(w.p>=80?'#22C55E':w.p>=50?'#F59E0B':'#EF4444')+'">'+w.p+'%</div><div class="lbl">Week Done</div></div>';
+h+='<div class="num-card"><div class="val" style="color:'+(kd>=8?'#22C55E':kd>=5?'#F59E0B':'#EF4444')+'">'+kd+'/'+KPI.length+'</div><div class="lbl">KPIs Hit</div></div></div>';
+h+='<div class="tabs"><button class="'+(curView==='tasks'?'on':'')+'" onclick="setView(\'tasks\')">Daily Tasks</button>';
+h+='<button class="'+(curView==='kpis'?'on':'')+'" onclick="setView(\'kpis\')">Weekly KPIs</button></div>';
+if(curView==='kpis'){h+='<div style="font-size:13px;font-weight:600;color:#FAFAFA;margin-bottom:6px">Floor Targets</div>';KPI.forEach(k=>{const on=!!kpis[k.id];h+='<div class="kpi'+(on?' chk':'')+'" onclick="'+(isMonitor?'':'toggleK(\''+k.id+'\')')+'"><div class="box">'+(on?'\u2713':'')+'</div><div class="lbl">'+k.l+'</div><div class="tgt">'+k.g+'</div></div>'})}
+else{h+='<div class="days">';DAYS.forEach(d=>{const s=ds(d.k),on=curDay===d.k,ad=s.t>0&&s.d===s.t;h+='<button class="'+(on?'on':'')+' '+(ad?'allDone':'')+'" style="'+(on?'border-color:'+d.c+';color:'+d.c:'')+'" onclick="setDay(\''+d.k+'\')"><div>'+d.s+'</div><div style="font-size:7px;margin-top:1px">'+(s.t>0?s.d+'/'+s.t:'OFF')+'</div></button>'});h+='</div>';
+const dc=DAYS.find(d=>d.k===curDay),st=ds(curDay);
+h+='<div class="dhdr"><div class="left"><div class="bar" style="background:'+dc.c+'"></div><span class="name">'+dc.l+'</span><span class="type" style="color:'+dc.c+'">'+dc.t+'</span></div><div style="font-size:12px;font-weight:600;color:'+(st.p===100?'#22C55E':'#71717A')+'">'+st.p+'%</div></div>';
+h+='<div class="dpbar"><div class="fill" style="width:'+st.p+'%;background:'+dc.c+'"></div></div>';
+(T[curDay]||[]).forEach(t=>{const on=!!checks[t.id];h+='<div class="task'+(on?' chk':'')+'" onclick="'+(isMonitor?'':'toggle(\''+t.id+'\')')+'"><div class="box">'+(on?'\u2713':'')+'</div><div class="body"><div class="title">'+t.n+'</div><div class="desc">'+t.d+'</div></div><div class="tm">'+t.t+'</div></div>'})}
+if(!isMonitor)h+='<div class="actions"><button class="btn-primary" onclick="copyLink()">\u{1F4CB} Copy Monitor Link</button><button class="btn-danger" onclick="resetW()">Reset</button></div>';
+else h+='<div style="text-align:center;margin-top:14px;padding:10px;background:#18181B;border-radius:8px;font-size:11px;color:#71717A">Polling Vercel Blob every 10s. Updates appear automatically.</div>';
+h+='<div class="ft">Voxelised War Room \u00B7 Build Free, Try Risk-Free \u00B7 \u20B980L by November</div>';
+document.getElementById('app').innerHTML=h}
+async function init(){const p=new URLSearchParams(location.search);if(p.has('room')){room=p.get('room');isMonitor=p.get('mode')==='monitor';localStorage.setItem('vwc-room',room)}else{room=localStorage.getItem('vwc-room')||''}if(!room){document.getElementById('app').innerHTML='<div class="setup"><div style="font-size:10px;letter-spacing:3px;color:#52525B;text-transform:uppercase">Voxelised</div><h1>War Room Setup</h1><div class="sub">Enter a room code. Your monitor gets a link that auto-syncs via Vercel Blob — share once, never again.</div><input id="ri" placeholder="e.g. vox80l" maxlength="20" autocomplete="off" spellcheck="false"><button class="go" onclick="join()">Enter War Room</button></div>';setTimeout(()=>document.getElementById('ri')?.focus(),100);return}curDay=today();await load();render();if(isMonitor)sub();else await push()}
+async function join(){const v=(document.getElementById('ri')?.value||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(!v||v.length<3){toast('3+ chars needed');return}room=v;localStorage.setItem('vwc-room',room);curDay=today();await load();render();await push()}
+init();
+</script>
+</body>
+</html>
